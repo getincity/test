@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GetInCity – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --p1:#7c3aed;--p2:#4f46e5;--p3:#06b6d4;--acc:#a855f7;
+  --glow:rgba(124,58,237,0.4);--bg:#080812;--bg2:#0d0d1e;
+  --glass:rgba(255,255,255,0.05);--gb:rgba(255,255,255,0.1);
+  --text:#f1f5f9;--text2:#94a3b8;--card:rgba(15,15,35,0.9);
+  --ok:#10b981;--bad:#ef4444;--warn:#f59e0b;--r:16px;--sw:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--p1);border-radius:3px}
+.sidebar{width:var(--sw);background:var(--bg2);border-right:1px solid var(--gb);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:200;transition:transform 0.3s;overflow-y:auto}
+.sidebar-logo{padding:1.4rem 1.5rem 1rem;border-bottom:1px solid var(--gb)}
+.sl-t{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Space Mono',monospace}
+.sl-s{font-size:.68rem;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-top:.15rem}
+.nav-menu{padding:.6rem 0;flex:1}
+.ni{display:flex;align-items:center;gap:.7rem;padding:.68rem 1.5rem;color:var(--text2);cursor:pointer;transition:all .25s;border-left:3px solid transparent;font-size:.87rem;font-weight:500;user-select:none}
+.ni:hover{color:var(--text);background:var(--glass);border-left-color:var(--p3)}
+.ni.active{color:var(--acc);background:rgba(168,85,247,.1);border-left-color:var(--acc)}
+.ni i{width:17px;text-align:center;font-size:.83rem}
+.nl{padding:.45rem 1.5rem .2rem;font-size:.66rem;color:var(--text2);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-top:.2rem}
+.nd{height:1px;background:var(--gb);margin:.35rem 1rem}
+.ni.lo{color:var(--bad)}.ni.lo:hover{background:rgba(239,68,68,.08);border-left-color:var(--bad)}
+.sf{padding:1rem 1.5rem;border-top:1px solid var(--gb)}
+.ai{display:flex;align-items:center;gap:.7rem}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0}
+.an{font-size:.83rem;font-weight:600}.ar{font-size:.68rem;color:var(--text2)}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--gb);padding:.82rem 1.7rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.tl{display:flex;align-items:center;gap:.85rem}
+.pt{font-size:1.12rem;font-weight:700}
+.hb{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px}
+.hb span{width:22px;height:2px;background:var(--text);border-radius:2px}
+.td{font-size:.76rem;color:var(--text2);font-family:'Space Mono',monospace}
+.content{padding:1.7rem;flex:1}
+.page{display:none}.page.active{display:block}
+.widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.6rem}
+.w{background:var(--card);border:1px solid var(--gb);border-radius:var(--r);padding:1.35rem;transition:transform .3s,box-shadow .3s;backdrop-filter:blur(10px)}
+.w:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.wi{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:.85rem}
+.wip{background:rgba(124,58,237,.18);color:var(--acc)}
+.wic{background:rgba(6,182,212,.18);color:var(--p3)}
+.wig{background:rgba(16,185,129,.18);color:var(--ok)}
+.wiy{background:rgba(245,158,11,.18);color:var(--warn)}
+.wir{background:rgba(239,68,68,.18);color:var(--bad)}
+.wn{font-size:1.95rem;font-weight:800;font-family:'Space Mono',monospace;background:linear-gradient(135deg,var(--p3),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.wl{font-size:.76rem;color:var(--text2);margin-top:.22rem;font-weight:500}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.7rem}
+.sh h3{font-size:1rem;font-weight:700}
+.btn{padding:.5rem 1.1rem;border-radius:50px;border:none;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;font-size:.82rem;transition:all .25s;display:inline-flex;align-items:center;gap:.38rem}
+.bp{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.bp:hover{box-shadow:0 8px 25px var(--glow);transform:translateY(-1px)}
+.bs{padding:.3rem .72rem;font-size:.74rem}
+.bd{background:rgba(239,68,68,.13);color:var(--bad);border:1px solid rgba(239,68,68,.28)}
+.bd:hover{background:rgba(239,68,68,.22)}
+.bg{background:rgba(16,185,129,.13);color:var(--ok);border:1px solid rgba(16,185,129,.28)}
+.bg:hover{background:rgba(16,185,129,.22)}
+.bw{background:rgba(245,158,11,.13);color:var(--warn);border:1px solid rgba(245,158,11,.28)}
+.bw:hover{background:rgba(245,158,11,.22)}
+.bo{background:var(--glass);color:var(--text2);border:1px solid var(--gb)}
+.bo:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.tw{overflow-x:auto;border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;background:var(--card);backdrop-filter:blur(10px)}
+table th{background:rgba(124,58,237,.12);color:var(--text2);font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:.72rem 1rem;text-align:left;white-space:nowrap}
+table td{padding:.72rem 1rem;border-bottom:1px solid var(--gb);font-size:.84rem;vertical-align:middle}
+table tr:last-child td{border-bottom:none}
+table tr:hover td{background:rgba(124,58,237,.03)}
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.17rem .58rem;border-radius:50px;font-size:.69rem;font-weight:700}
+.bpend{background:rgba(245,158,11,.13);color:var(--warn);border:1px solid rgba(245,158,11,.28)}
+.bact{background:rgba(16,185,129,.13);color:var(--ok);border:1px solid rgba(16,185,129,.28)}
+.bdone{background:rgba(6,182,212,.13);color:var(--p3);border:1px solid rgba(6,182,212,.28)}
+.bpaid{background:rgba(16,185,129,.17);color:var(--ok);border:1px solid rgba(16,185,129,.38);font-size:.77rem;padding:.2rem .68rem}
+.bunpd{background:rgba(239,68,68,.17);color:var(--bad);border:1px solid rgba(239,68,68,.38);font-size:.77rem;padding:.2rem .68rem}
+.brej{background:rgba(239,68,68,.13);color:var(--bad);border:1px solid rgba(239,68,68,.28)}
+.acts{display:flex;gap:.32rem;flex-wrap:wrap;align-items:center}
+.swi{position:relative;display:flex;align-items:center}
+.swi-inner{position:relative;display:inline-block;width:44px;height:22px;flex-shrink:0}
+.swi-inner input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.12);border-radius:22px;transition:.3s}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.swi-inner input:checked+.slider{background:var(--ok)}
+.swi-inner input:checked+.slider:before{transform:translateX(22px)}
+.tr{display:flex;align-items:center;justify-content:space-between;padding:.82rem 0;border-bottom:1px solid var(--gb)}
+.tr:last-of-type{border-bottom:none}
+.trl{font-size:.88rem;font-weight:600}.trs{font-size:.76rem;color:var(--text2);margin-top:.12rem}
+.swin{position:relative}
+.swin i{position:absolute;left:.82rem;top:50%;transform:translateY(-50%);color:var(--text2);font-size:.8rem}
+.si{background:var(--glass);border:1px solid var(--gb);border-radius:50px;padding:.46rem 1rem .46rem 2.25rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;outline:none;transition:border-color .3s;width:100%}
+.si:focus{border-color:var(--acc)}
+.cb{background:var(--card);border:1px solid var(--gb);border-radius:var(--r);padding:1.6rem;backdrop-filter:blur(10px)}
+.fg{margin-bottom:.95rem}
+.fg label{display:block;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:.35rem}
+.fg input,.fg select,.fg textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--gb);border-radius:9px;padding:.65rem .88rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:border-color .3s;resize:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--acc)}
+.fg select option{background:var(--bg2)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.mo.open{display:flex}
+.md{background:var(--bg2);border:1px solid var(--gb);border-radius:22px;padding:1.65rem;width:100%;max-width:580px;max-height:92vh;overflow-y:auto;position:relative}
+.md h3{font-size:1.08rem;font-weight:700;margin-bottom:1.2rem}
+.mc{position:absolute;top:1.1rem;right:1.1rem;background:var(--glass);border:1px solid var(--gb);color:var(--text2);width:29px;height:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:.8rem}
+.mc:hover{background:rgba(239,68,68,.2);color:var(--bad)}
+.mf{display:flex;gap:.62rem;justify-content:flex-end;margin-top:1.2rem;flex-wrap:wrap}
+.ofc{background:var(--card);border:1px solid var(--gb);border-radius:11px;padding:.95rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+.ofi{flex:1}
+.oft{font-weight:700;font-size:.88rem}
+.ofd{font-size:.76rem;color:var(--text2);margin-top:.12rem}
+.ofb{font-size:.68rem;background:rgba(168,85,247,.14);color:var(--acc);border:1px solid rgba(168,85,247,.28);padding:.13rem .52rem;border-radius:50px;font-weight:600;margin-top:.22rem;display:inline-block}
+.ofa{display:flex;gap:.38rem;align-items:center;flex-shrink:0}
+.empty{text-align:center;padding:2.25rem;color:var(--text2)}
+.empty i{font-size:2.2rem;margin-bottom:.65rem;opacity:.22;display:block}
+.empty p{font-size:.86rem}
+.toast{position:fixed;bottom:1.65rem;right:1.65rem;background:var(--bg2);border:1px solid var(--gb);border-radius:11px;padding:.75rem 1.1rem;z-index:9999;font-size:.83rem;font-weight:600;display:flex;align-items:center;gap:.48rem;box-shadow:0 10px 40px rgba(0,0,0,.4);transform:translateY(100px);opacity:0;transition:all .35s;max-width:290px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(16,185,129,.4);color:var(--ok)}
+.toast.error{border-color:rgba(239,68,68,.4);color:var(--bad)}
+.toast.info{border-color:rgba(6,182,212,.4);color:var(--p3)}
+.sov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199;display:none}
+.sov.open{display:block}
+/* INVOICE SHEET */
+.is{background:#fff;color:#1a1a2e;width:100%;padding:2.4rem;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.5}
+.ih{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:1.2rem;border-bottom:3px solid #7c3aed;margin-bottom:1.4rem}
+.ilt{font-size:1.7rem;font-weight:900;color:#7c3aed;font-family:monospace;letter-spacing:-1px}
+.ilsub{font-size:.72rem;color:#999;text-transform:uppercase;letter-spacing:1px;margin-top:.1rem}
+.ico{font-size:11px;color:#666;line-height:1.65;margin-top:.38rem}
+.ir{text-align:right}
+.itl{font-size:1.9rem;font-weight:900;color:#4f46e5;letter-spacing:3px}
+.ino{font-size:.8rem;color:#666;margin-top:.18rem}
+.idt{font-size:.8rem;color:#666}
+.ib{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:1.4rem}
+.ibl h4{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#7c3aed;margin-bottom:.38rem}
+.ibl p{font-size:.86rem;color:#333}
+.it{width:100%;border-collapse:collapse;margin-bottom:1.4rem}
+.it th{background:#7c3aed;color:#fff;padding:.62rem .88rem;text-align:left;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.it td{padding:.62rem .88rem;border-bottom:1px solid #e5e7eb;font-size:.86rem;color:#333}
+.it .sr td{background:#f9f5ff;font-weight:600}
+.it .gr td{background:#f9f5ff}
+.it .tr td{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:800;font-size:.98rem}
+.ip{background:#f9f5ff;border:1px solid #ddd6fe;border-radius:8px;padding:.85rem 1rem;margin-bottom:1.4rem;display:flex;align-items:center;justify-content:space-between}
+.ipl{font-size:.76rem;color:#666;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.ipd{font-size:.8rem;color:#555;margin-top:.18rem}
+.ipaid{background:#10b981;color:#fff;padding:.28rem .85rem;border-radius:50px;font-weight:700;font-size:.78rem}
+.iunpd{background:#ef4444;color:#fff;padding:.28rem .85rem;border-radius:50px;font-weight:700;font-size:.78rem}
+.ifr{border-top:2px solid #e5e7eb;padding-top:1.2rem;display:flex;justify-content:space-between;align-items:flex-end}
+.ifl{font-size:11px;color:#888;max-width:280px;line-height:1.65}
+.isb{text-align:right}
+.isl{border-top:1px solid #333;width:130px;margin:0 0 .22rem auto}
+.isn{font-size:.76rem;font-weight:700;color:#333}
+.iss{font-size:9.5px;color:#888}
+.iwn{text-align:center;font-size:10px;color:#aaa;margin-top:.9rem;font-style:italic}
+@media(max-width:960px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.hb{display:flex}.widgets{grid-template-columns:1fr 1fr}.fr,.fr3{grid-template-columns:1fr}}
+@media(max-width:500px){.widgets{grid-template-columns:1fr}.content{padding:1rem}.topbar{padding:.72rem 1rem}.ib{grid-template-columns:1fr}.ifr{flex-direction:column;gap:1rem}}
+</style>
+</head>
+<body>
+<div class="sov" id="sov" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="sl-t">GetInCity</div><div class="sl-s">Admin Portal</div></div>
+  <nav class="nav-menu">
+    <div class="nl">Overview</div>
+    <div class="ni active" onclick="showPage('dashboard',this)"><i class="fas fa-gauge-high"></i> Dashboard</div>
+    <div class="nd"></div>
+    <div class="nl">Customers</div>
+    <div class="ni" onclick="showPage('customers',this)"><i class="fas fa-users"></i> Customers</div>
+    <div class="ni" onclick="showPage('installations',this)"><i class="fas fa-tools"></i> Installations</div>
+    <div class="nd"></div>
+    <div class="nl">Billing</div>
+    <div class="ni" onclick="showPage('gen-inv',this)"><i class="fas fa-file-invoice"></i> Generate Invoice</div>
+    <div class="ni" onclick="showPage('inv-hist',this)"><i class="fas fa-clock-rotate-left"></i> Invoice History</div>
+    <div class="nd"></div>
+    <div class="nl">Manage</div>
+    <div class="ni" onclick="showPage('offers',this)"><i class="fas fa-tags"></i> Offers Manager</div>
+    <div class="ni" onclick="showPage('settings',this)"><i class="fas fa-gear"></i> Business Settings</div>
+    <div class="nd"></div>
+    <div class="ni lo" onclick="doLogout()"><i class="fas fa-right-from-bracket"></i> Logout</div>
+  </nav>
+  <div class="sf"><div class="ai"><div class="av">A</div><div><div class="an">Administrator</div><div class="ar">Super Admin</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tl">
+      <div class="hb" onclick="openSidebar()"><span></span><span></span><span></span></div>
+      <div class="pt" id="pt">Dashboard</div>
+    </div>
+    <div class="td" id="td"></div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="widgets">
+        <div class="w"><div class="wi wip"><i class="fas fa-users"></i></div><div class="wn" id="wC">0</div><div class="wl">Customers</div></div>
+        <div class="w"><div class="wi wiy"><i class="fas fa-tools"></i></div><div class="wn" id="wP">0</div><div class="wl">Pending Installs</div></div>
+        <div class="w"><div class="wi wic"><i class="fas fa-file-invoice"></i></div><div class="wn" id="wI">0</div><div class="wl">Total Invoices</div></div>
+        <div class="w"><div class="wi wig"><i class="fas fa-check-circle"></i></div><div class="wn" id="wPD">0</div><div class="wl">Paid</div></div>
+        <div class="w"><div class="wi wir"><i class="fas fa-hourglass-half"></i></div><div class="wn" id="wUP">0</div><div class="wl">Unpaid</div></div>
+      </div>
+      <div class="sh"><h3><i class="fas fa-bell" style="color:var(--warn);margin-right:.4rem"></i>Recent Requests</h3>
+        <button class="btn bo bs" onclick="showPage('installations',document.querySelectorAll('.ni')[3])">View All</button></div>
+      <div class="tw"><table><thead><tr><th>Name</th><th>Phone</th><th>Plan</th><th>Pincode</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="dashTb"></tbody></table></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="sh"><h3>Customers</h3><button class="btn bp" id="addCustBtn"><i class="fas fa-plus"></i> Add</button></div>
+      <div style="display:flex;gap:.7rem;margin-bottom:.9rem;flex-wrap:wrap">
+        <div class="swin" style="max-width:300px;flex:1"><i class="fas fa-search"></i>
+          <input class="si" placeholder="Search name, phone, pincode…" oninput="renderCusts(this.value)"></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Plan</th><th>Pincode</th><th>Status</th><th>Payment</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="custTb"></tbody></table></div>
+    </div>
+
+    <!-- INSTALLATIONS -->
+    <div class="page" id="page-installations">
+      <div class="sh"><h3>Installation Requests</h3>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="btn bo bs" onclick="filterInst('all')">All</button>
+          <button class="btn bw bs" onclick="filterInst('Pending')">Pending</button>
+          <button class="btn bg bs" onclick="filterInst('Completed')">Completed</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:.7rem;margin-bottom:.9rem">
+        <div class="swin" style="max-width:300px;flex:1"><i class="fas fa-search"></i>
+          <input class="si" placeholder="Search…" oninput="renderInst(this.value)"></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Plan</th><th>Pincode</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="instTb"></tbody></table></div>
+    </div>
+
+    <!-- GENERATE INVOICE -->
+    <div class="page" id="page-gen-inv">
+      <div class="sh"><h3>Generate Invoice</h3></div>
+      <div class="cb" style="max-width:700px">
+        <div class="fr"><div class="fg"><label>Customer Name *</label><input id="in_name" placeholder="Full name"></div>
+          <div class="fg"><label>Phone *</label><input id="in_phone" placeholder="+91 XXXXX XXXXX"></div></div>
+        <div class="fg"><label>Address *</label><input id="in_addr" placeholder="Full address"></div>
+        <div class="fr"><div class="fg"><label>Pincode</label><input id="in_pin" placeholder="431001" maxlength="6"></div>
+          <div class="fg"><label>Activation Date</label><input type="date" id="in_date"></div></div>
+        <div class="fr">
+          <div class="fg"><label>Plan *</label>
+            <select id="in_plan">
+              <option value="">Select plan</option>
+              <option value="40 Mbps|499">40 Mbps – ₹499/mo</option>
+              <option value="75 Mbps|699">75 Mbps – ₹699/mo</option>
+              <option value="150 Mbps|899">150 Mbps – ₹899/mo (Popular)</option>
+              <option value="300 Mbps|1199">300 Mbps – ₹1199/mo</option>
+              <option value="500 Mbps|1499">500 Mbps – ₹1499/mo</option>
+              <option value="1 Gbps|1999">1 Gbps – ₹1999/mo</option>
+            </select>
+          </div>
+          <div class="fg"><label>Billing Cycle</label>
+            <select id="in_cycle">
+              <option value="1">Monthly (1 Month)</option>
+              <option value="3">Quarterly (3 Months)</option>
+              <option value="6">Half-Yearly (6 Months)</option>
+              <option value="12">Yearly (12 Months)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Payment Status</label>
+            <select id="in_pstatus"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div>
+          <div class="fg"><label>Payment Method</label>
+            <select id="in_pmethod"><option value="Pending">Pending</option><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank Transfer">Bank Transfer</option></select></div>
+        </div>
+        <div class="fg"><label>Transaction ID (Optional)</label><input id="in_txn" placeholder="UPI / bank ref (optional)"></div>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.3rem">
+          <button class="btn bp" onclick="genInv()"><i class="fas fa-file-invoice"></i> Generate & Preview</button>
+          <button class="btn bo" onclick="clearInvForm()"><i class="fas fa-rotate"></i> Clear</button>
+        </div>
+      </div>
+      <div id="invPrevWrap" style="display:none;margin-top:1.65rem">
+        <div class="sh">
+          <h3>Preview</h3>
+          <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+            <button class="btn bp bs" onclick="dlCurrInv()"><i class="fas fa-download"></i> PDF</button>
+            <button class="btn bo bs" onclick="printCurrInv()"><i class="fas fa-print"></i> Print</button>
+            <button class="btn bo bs" onclick="document.getElementById('invPrevWrap').style.display='none'"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+        <div style="background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+          <div id="invPrevContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICE HISTORY -->
+    <div class="page" id="page-inv-hist">
+      <div class="sh"><h3>Invoice History</h3>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="btn bo bs" onclick="filterInvs('all')">All</button>
+          <button class="btn bg bs" onclick="filterInvs('Paid')">Paid</button>
+          <button class="btn bd bs" onclick="filterInvs('Unpaid')">Unpaid</button>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Invoice No</th><th>Customer</th><th>Date</th><th>Speed</th><th>Cycle</th><th>Amount</th><th>Payment</th><th>Method</th><th>Actions</th></tr></thead>
+        <tbody id="invHistTb"></tbody></table></div>
+    </div>
+
+    <!-- OFFERS -->
+    <div class="page" id="page-offers">
+      <div class="sh"><h3>Offers Manager</h3>
+        <button class="btn bp" id="addOfferBtn"><i class="fas fa-plus"></i> Add Offer</button></div>
+      <div id="offersList"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="sh"><h3>Business Settings</h3></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;max-width:900px">
+        <div class="cb">
+          <h4 style="margin-bottom:1rem;font-size:.92rem">Business Details</h4>
+          <div class="fg"><label>Business Name</label><input id="s_bn" placeholder="GetInCity Broadband"></div>
+          <div class="fg"><label>Billing Address</label><textarea id="s_ba" rows="2" placeholder="Arif Colony, Aurangabad, Maharashtra"></textarea></div>
+          <div class="fg"><label>Phone</label><input id="s_bp" placeholder="+91 70280 99480"></div>
+          <div class="fg"><label>Support Email</label><input id="s_be" placeholder="support@getincity.com"></div>
+          <div class="fg"><label>Website</label><input id="s_bw" placeholder="www.getincity.com"></div>
+          <button class="btn bp bs" onclick="saveBiz()"><i class="fas fa-save"></i> Save</button>
+        </div>
+        <div class="cb">
+          <h4 style="margin-bottom:1rem;font-size:.92rem">GST Settings</h4>
+          <div class="fg"><label>GST Number</label><input id="s_gn" placeholder="27XXXXX0000X1ZX (add later)"></div>
+          <div class="fg"><label>GST Billing Name (Legal)</label><input id="s_gl" placeholder="GetInCity Services Pvt. Ltd."></div>
+          <div class="tr">
+            <div><div class="trl">Enable GST (18%)</div><div class="trs">Show GST breakdown on invoices</div></div>
+            <div class="swi-inner"><input type="checkbox" id="s_gt"><span class="slider"></span></div>
+          </div>
+          <button class="btn bp bs" style="margin-top:1rem" onclick="saveGST()"><i class="fas fa-save"></i> Save GST</button>
+        </div>
+        <div class="cb">
+          <h4 style="margin-bottom:1rem;font-size:.92rem">Invoice Logo</h4>
+          <div id="logoPrev" style="height:55px;display:flex;align-items:center;margin-bottom:.9rem">
+            <div style="font-size:1.35rem;font-weight:900;color:var(--acc);font-family:'Space Mono',monospace">GetInCity Broadband</div>
+          </div>
+          <div class="fg"><label>Upload Logo Image</label><input type="file" id="logoFile" accept="image/*" onchange="prevLogo(this)"></div>
+          <div style="display:flex;gap:.45rem">
+            <button class="btn bp bs" onclick="saveLogo()"><i class="fas fa-upload"></i> Save</button>
+            <button class="btn bd bs" onclick="delLogo()"><i class="fas fa-trash"></i> Remove</button>
+          </div>
+        </div>
+        <div class="cb">
+          <h4 style="margin-bottom:1rem;font-size:.92rem">Change Password</h4>
+          <div class="fg"><label>New Password</label><input type="password" id="s_np" placeholder="New password"></div>
+          <div class="fg"><label>Confirm Password</label><input type="password" id="s_cp" placeholder="Confirm"></div>
+          <button class="btn bp bs" onclick="chgPass()"><i class="fas fa-key"></i> Update</button>
+          <div class="nd" style="margin:1.15rem 0"></div>
+          <h4 style="color:var(--bad);font-size:.83rem;margin-bottom:.7rem">Danger Zone</h4>
+          <button class="btn bd bs" onclick="clearAll()"><i class="fas fa-trash"></i> Clear All Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- CUSTOMER MODAL -->
+<div class="mo" id="custModal">
+  <div class="md">
+    <div class="mc" onclick="closeModal('custModal')"><i class="fas fa-times"></i></div>
+    <h3 id="custModalTitle">Add Customer</h3>
+    <input type="hidden" id="cm_id">
+    <div class="fr"><div class="fg"><label>Full Name *</label><input id="cm_name" placeholder="Full name"></div>
+      <div class="fg"><label>Phone *</label><input id="cm_phone" placeholder="+91 XXXXX XXXXX" maxlength="13"></div></div>
+    <div class="fg"><label>Full Address *</label><textarea id="cm_addr" rows="2" placeholder="House/Flat, Street, Area…"></textarea></div>
+    <div class="fr"><div class="fg"><label>Landmark</label><input id="cm_lm" placeholder="Near…"></div>
+      <div class="fg"><label>Pincode *</label><input id="cm_pin" placeholder="431001" maxlength="6"></div></div>
+    <div class="fr">
+      <div class="fg"><label>Plan *</label>
+        <select id="cm_plan"><option value="">Select plan</option>
+          <option>40 Mbps – ₹499</option><option>75 Mbps – ₹699</option>
+          <option>150 Mbps – ₹899 (Popular)</option><option>300 Mbps – ₹1199</option>
+          <option>500 Mbps – ₹1499</option><option>1 Gbps – ₹1999</option></select></div>
+      <div class="fg"><label>Connection Date</label><input type="date" id="cm_date"></div></div>
+    <div class="fr">
+      <div class="fg"><label>Status</label>
+        <select id="cm_status"><option value="Pending">Pending</option><option value="Installed">Installed</option><option value="Active">Active</option><option value="Rejected">Rejected</option></select></div>
+      <div class="fg"><label>Payment Status</label>
+        <select id="cm_ps"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div></div>
+    <div class="fr">
+      <div class="fg"><label>Payment Method</label>
+        <select id="cm_pm"><option value="Pending">Pending</option><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank Transfer">Bank Transfer</option></select></div>
+      <div class="fg"><label>Transaction ID (Optional)</label><input id="cm_txn" placeholder="Ref ID (optional)"></div></div>
+    <div class="mf"><button class="btn bo" onclick="closeModal('custModal')">Cancel</button>
+      <button class="btn bp" onclick="saveCust()"><i class="fas fa-check"></i> Save</button></div>
+  </div>
+</div>
+
+<!-- OFFER MODAL -->
+<div class="mo" id="offerModal">
+  <div class="md">
+    <div class="mc" onclick="closeModal('offerModal')"><i class="fas fa-times"></i></div>
+    <h3 id="offerModalTitle">Add Offer</h3>
+    <input type="hidden" id="of_id">
+    <div class="fg"><label>Offer Title *</label><input id="of_title" placeholder="e.g. Get 1 Month Free!"></div>
+    <div class="fg"><label>Offer Description</label><textarea id="of_desc" rows="2" placeholder="Short description shown on website"></textarea></div>
+    <div class="fr"><div class="fg"><label>Badge Text</label><input id="of_badge" placeholder="New! / Limited / Hot"></div>
+      <div class="fg"><label>Discount</label><input id="of_disc" placeholder="₹200 off or 20% off"></div></div>
+    <div class="tr">
+      <div><div class="trl">Active</div><div class="trs">Show on website</div></div>
+      <div class="swi-inner"><input type="checkbox" id="of_active" checked><span class="slider"></span></div>
+    </div>
+    <div class="mf"><button class="btn bo" onclick="closeModal('offerModal')">Cancel</button>
+      <button class="btn bp" onclick="saveOffer()"><i class="fas fa-check"></i> Save Offer</button></div>
+  </div>
+</div>
+
+<!-- VIEW INVOICE MODAL -->
+<div class="mo" id="viewInvModal">
+  <div class="md" style="max-width:730px">
+    <div class="mc" onclick="closeModal('viewInvModal')"><i class="fas fa-times"></i></div>
+    <h3>Invoice</h3>
+    <div id="viewInvContent" style="background:#fff;border-radius:10px;overflow:hidden;margin-top:.7rem"></div>
+    <div class="mf">
+      <button class="btn bo" onclick="closeModal('viewInvModal')">Close</button>
+      <button class="btn bw bs" id="markPaidBtn">✓ Mark as Paid</button>
+      <button class="btn bp" id="viewDlBtn"><i class="fas fa-download"></i> PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+if(sessionStorage.getItem('gic_admin')!=='1'){window.location.href='admin.html';}
+
+// ── DB ──
+const DB={
+  get:k=>JSON.parse(localStorage.getItem(k)||'[]'),
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  gv:(k,d='')=>localStorage.getItem(k)??d,
+  sv:(k,v)=>localStorage.setItem(k,v),
+};
+
+// ── NAV ──
+const PT={dashboard:'Dashboard',customers:'Customers',installations:'Installations','gen-inv':'Generate Invoice','inv-hist':'Invoice History',offers:'Offers Manager',settings:'Business Settings'};
+let instFilter='all', invFilter='all', _currInv=null;
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('pt').textContent=PT[id]||id;
+  closeSidebar();
+  ({dashboard:refreshDash,customers:renderCusts,installations:renderInst,'inv-hist':renderInvHist,offers:renderOffers,settings:loadSettings})[id]?.();
+}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sov').classList.add('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sov').classList.remove('open');}
+function doLogout(){sessionStorage.removeItem('gic_admin');window.location.href='admin.html';}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ── TOAST ──
+let _tt;
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.innerHTML=`<i class="fas fa-${type==='success'?'circle-check':type==='error'?'circle-exclamation':'circle-info'}"></i> ${msg}`;
+  t.className=`toast ${type} show`;clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── UTILS ──
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(n){return Number(n).toLocaleString('en-IN');}
+function tod(){return new Date().toISOString().split('T')[0];}
+function todDisp(){return new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});}
+function gbs(k,fb){return localStorage.getItem(k)||fb;}
+
+// ── DASHBOARD ──
+function refreshDash(){
+  const c=DB.get('gic_customers'),i=DB.get('gic_installations'),v=DB.get('gic_invoices');
+  document.getElementById('wC').textContent=c.length;
+  document.getElementById('wP').textContent=i.filter(x=>x.status==='Pending').length;
+  document.getElementById('wI').textContent=v.length;
+  document.getElementById('wPD').textContent=v.filter(x=>x.ps==='Paid').length;
+  document.getElementById('wUP').textContent=v.filter(x=>x.ps==='Unpaid').length;
+  const b=document.getElementById('dashTb');
+  const r=[...i].reverse().slice(0,6);
+  if(!r.length){b.innerHTML='<tr><td colspan="6"><div class="empty"><i class="fas fa-inbox"></i><p>No requests yet</p></div></td></tr>';return;}
+  b.innerHTML=r.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.phone)}</td><td>${esc(x.plan)}</td><td>${esc(x.pincode)}</td><td style="font-size:.76rem;color:var(--text2)">${esc(x.date)}</td><td><span class="badge ${x.status==='Active'?'bact':x.status==='Completed'?'bdone':'bpend'}">${x.status}</span></td></tr>`).join('');
+}
+
+// ── CUSTOMERS ──
+function renderCusts(q=''){
+  let l=DB.get('gic_customers');
+  if(q){const s=q.toLowerCase();l=l.filter(c=>c.name.toLowerCase().includes(s)||c.phone.includes(s)||c.pincode.includes(s));}
+  const b=document.getElementById('custTb');
+  if(!l.length){b.innerHTML='<tr><td colspan="9"><div class="empty"><i class="fas fa-users"></i><p>No customers found</p></div></td></tr>';return;}
+  b.innerHTML=l.map((c,i)=>`<tr>
+    <td style="color:var(--text2);font-size:.73rem">${i+1}</td>
+    <td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone)}</td>
+    <td style="font-size:.8rem">${esc(c.plan||'—')}</td><td>${esc(c.pincode)}</td>
+    <td><span class="badge ${c.status==='Active'?'bact':c.status==='Installed'?'bdone':c.status==='Rejected'?'brej':'bpend'}">${c.status||'Pending'}</span></td>
+    <td><span class="badge ${c.ps==='Paid'?'bpaid':'bunpd'}">${c.ps==='Paid'?'✓ PAID':'✗ UNPAID'}</span></td>
+    <td style="font-size:.76rem;color:var(--text2)">${esc(c.date||'—')}</td>
+    <td><div class="acts">
+      <button class="btn bo bs" onclick="editCust('${c.id}')"><i class="fas fa-pen"></i></button>
+      <button class="btn bp bs" onclick="invFromCust('${c.id}')"><i class="fas fa-file-invoice"></i></button>
+      <button class="btn bd bs" onclick="delCust('${c.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function openAddCust(){
+  document.getElementById('custModalTitle').textContent='Add Customer';
+  document.getElementById('cm_id').value='';
+  ['cm_name','cm_phone','cm_addr','cm_lm','cm_pin','cm_txn'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cm_plan').value='';document.getElementById('cm_status').value='Pending';
+  document.getElementById('cm_ps').value='Unpaid';document.getElementById('cm_pm').value='Pending';
+  document.getElementById('cm_date').value=tod();openModal('custModal');
+}
+
+function editCust(id){
+  const c=DB.get('gic_customers').find(x=>x.id===id);if(!c)return;
+  document.getElementById('custModalTitle').textContent='Edit Customer';
+  document.getElementById('cm_id').value=id;
+  document.getElementById('cm_name').value=c.name||'';document.getElementById('cm_phone').value=c.phone||'';
+  document.getElementById('cm_addr').value=c.address||'';document.getElementById('cm_lm').value=c.landmark||'';
+  document.getElementById('cm_pin').value=c.pincode||'';document.getElementById('cm_plan').value=c.plan||'';
+  document.getElementById('cm_date').value=c.date||'';document.getElementById('cm_status').value=c.status||'Pending';
+  document.getElementById('cm_ps').value=c.ps||'Unpaid';document.getElementById('cm_pm').value=c.pm||'Pending';
+  document.getElementById('cm_txn').value=c.txn||'';openModal('custModal');
+}
+
+function saveCust(){
+  const name=document.getElementById('cm_name').value.trim();
+  const phone=document.getElementById('cm_phone').value.trim();
+  const address=document.getElementById('cm_addr').value.trim();
+  const pincode=document.getElementById('cm_pin').value.trim();
+  if(!name||!phone||!address||!pincode){toast('Fill required fields','error');return;}
+  const l=DB.get('gic_customers');const eid=document.getElementById('cm_id').value;
+  const r={id:eid||'C-'+Date.now(),name,phone,address,landmark:document.getElementById('cm_lm').value.trim(),
+    pincode,plan:document.getElementById('cm_plan').value,date:document.getElementById('cm_date').value,
+    status:document.getElementById('cm_status').value,ps:document.getElementById('cm_ps').value,
+    pm:document.getElementById('cm_pm').value,txn:document.getElementById('cm_txn').value.trim()};
+  if(eid){const i=l.findIndex(x=>x.id===eid);if(i>=0)l[i]=r;}else l.push(r);
+  DB.set('gic_customers',l);closeModal('custModal');renderCusts();toast(eid?'Updated!':'Customer added!');
+}
+
+function delCust(id){
+  if(!confirm('Delete this customer?'))return;
+  DB.set('gic_customers',DB.get('gic_customers').filter(c=>c.id!==id));renderCusts();toast('Deleted','error');
+}
+
+function invFromCust(id){
+  const c=DB.get('gic_customers').find(x=>x.id===id);if(!c)return;
+  showPage('gen-inv',document.querySelectorAll('.ni')[5]);
+  document.getElementById('in_name').value=c.name||'';document.getElementById('in_phone').value=c.phone||'';
+  document.getElementById('in_addr').value=c.address||'';document.getElementById('in_pin').value=c.pincode||'';
+  document.getElementById('in_pstatus').value=c.ps||'Unpaid';document.getElementById('in_pmethod').value=c.pm||'Pending';
+  document.getElementById('in_txn').value=c.txn||'';
+  const sel=document.getElementById('in_plan');
+  const spd=(c.plan||'').split(' – ')[0];
+  for(let i=0;i<sel.options.length;i++){if(sel.options[i].value.startsWith(spd)){sel.selectedIndex=i;break;}}
+}
+
+// ── INSTALLATIONS ──
+function filterInst(f){instFilter=f;renderInst();}
+
+function renderInst(q=''){
+  let l=DB.get('gic_installations');
+  if(instFilter!=='all')l=l.filter(r=>r.status===instFilter);
+  if(q){const s=q.toLowerCase();l=l.filter(r=>r.name.toLowerCase().includes(s)||r.phone.includes(s)||r.pincode.includes(s));}
+  const b=document.getElementById('instTb');
+  if(!l.length){b.innerHTML='<tr><td colspan="8"><div class="empty"><i class="fas fa-tools"></i><p>No requests found</p></div></td></tr>';return;}
+  b.innerHTML=[...l].reverse().map((r,i)=>`<tr>
+    <td style="color:var(--text2);font-size:.73rem">${i+1}</td>
+    <td><strong>${esc(r.name)}</strong></td><td>${esc(r.phone)}</td>
+    <td style="font-size:.8rem">${esc(r.plan)}</td><td>${esc(r.pincode)}</td>
+    <td style="font-size:.76rem;color:var(--text2)">${esc(r.date)}</td>
+    <td><span class="badge ${r.status==='Active'?'bact':r.status==='Completed'?'bdone':'bpend'}">${r.status}</span></td>
+    <td><div class="acts">
+      ${r.status==='Pending'?`<button class="btn bg bs" onclick="doneInst('${r.id}')"><i class="fas fa-check"></i></button>`:''}
+      <button class="btn bp bs" onclick="toActive('${r.id}')"><i class="fas fa-user-check"></i></button>
+      <button class="btn bd bs" onclick="delInst('${r.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function doneInst(id){
+  const l=DB.get('gic_installations');const i=l.findIndex(r=>r.id===id);
+  if(i>=0){l[i].status='Completed';DB.set('gic_installations',l);renderInst();toast('Marked completed!');}
+}
+
+function toActive(id){
+  const inst=DB.get('gic_installations');const r=inst.find(x=>x.id===id);if(!r)return;
+  const custs=DB.get('gic_customers');
+  if(!custs.find(c=>c.phone===r.phone))
+    custs.push({id:'C-'+Date.now(),name:r.name,phone:r.phone,address:r.address,landmark:r.landmark||'',
+      pincode:r.pincode,plan:r.plan,date:r.date,status:'Active',ps:'Unpaid',pm:'Pending',txn:''});
+  DB.set('gic_customers',custs);
+  const i=inst.findIndex(x=>x.id===id);if(i>=0){inst[i].status='Active';DB.set('gic_installations',inst);}
+  renderInst();toast('Moved to Customers!');
+}
+
+function delInst(id){
+  if(!confirm('Delete?'))return;
+  DB.set('gic_installations',DB.get('gic_installations').filter(r=>r.id!==id));renderInst();toast('Deleted','error');
+}
+
+// ── INVOICE ENGINE ──
+function nextInvNo(){
+  const l=DB.get('gic_invoices');if(!l.length)return'GIC-001';
+  const nums=l.map(i=>parseInt((i.no||'').replace('GIC-',''))||0);
+  return'GIC-'+String(Math.max(...nums)+1).padStart(3,'0');
+}
+
+function genInv(){
+  const name=document.getElementById('in_name').value.trim();
+  const phone=document.getElementById('in_phone').value.trim();
+  const addr=document.getElementById('in_addr').value.trim();
+  const planRaw=document.getElementById('in_plan').value;
+  if(!name||!phone||!addr||!planRaw){toast('Fill required fields','error');return;}
+  const [spd,priceStr]=planRaw.split('|');
+  const price=parseInt(priceStr)||0;
+  const months=parseInt(document.getElementById('in_cycle').value)||1;
+  const cycLbl={1:'Monthly',3:'Quarterly',6:'Half-Yearly',12:'Yearly'}[months];
+  const gstOn=DB.gv('gic_gst_on')==='true';
+  const gstNo=DB.gv('gic_gst_no','');
+  const sub=price*months, gst=gstOn?Math.round(sub*.18):0, total=sub+gst;
+  const actD=document.getElementById('in_date').value||tod();
+  const due=new Date(actD);due.setMonth(due.getMonth()+months);
+  const dueStr=due.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const no=nextInvNo();
+  _currInv={no,name,phone,addr,pin:document.getElementById('in_pin').value.trim(),spd,price,months,cycLbl,sub,gst,total,actD,dueStr,gstOn,gstNo,ps:document.getElementById('in_pstatus').value,pm:document.getElementById('in_pmethod').value,txn:document.getElementById('in_txn').value.trim(),dateStr:todDisp(),savedAt:new Date().toISOString()};
+  const l=DB.get('gic_invoices');l.push({..._currInv});DB.set('gic_invoices',l);
+  document.getElementById('invPrevContent').innerHTML=buildInvHTML(_currInv,'iv');
+  document.getElementById('invPrevWrap').style.display='block';
+  document.getElementById('invPrevWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('Invoice saved!');
+}
+
+function buildInvHTML(d,pfx='iv'){
+  const logo=localStorage.getItem('gic_logo');
+  const bn=gbs('gic_biz_name','GetInCity Broadband');
+  const ba=gbs('gic_biz_addr','Arif Colony, Aurangabad, Maharashtra');
+  const bp=gbs('gic_biz_phone','+91 70280 99480');
+  const be=gbs('gic_biz_email','support@getincity.com');
+  const gstLine=d.gstOn&&d.gstNo?`<br>GSTIN: ${esc(d.gstNo)}`:'';
+  const logoH=logo?`<img src="${logo}" style="height:58px;object-fit:contain;display:block;margin-bottom:.3rem">`:`<div class="ilt">${esc(bn)}</div><div class="ilsub">Broadband Services</div>`;
+  const gstRow=d.gstOn&&d.gst?`<tr class="gr"><td colspan="4">GST (18%)</td><td>₹${fmt(d.gst)}</td></tr>`:'';
+  const payBadge=d.ps==='Paid'?`<span class="ipaid">✓ PAID</span>`:`<span class="iunpd">✗ UNPAID</span>`;
+  const payDet=d.ps==='Paid'?`Method: <strong>${esc(d.pm||'—')}</strong>${d.txn?` &nbsp;|&nbsp; Txn ID: <strong>${esc(d.txn)}</strong>`:''}`:`Amount Pending: <strong>₹${fmt(d.total)}</strong>`;
+  return`<div class="is" id="${pfx}Sheet">
+<div class="ih"><div>${logoH}<div class="ico">${esc(ba)}<br>${esc(bp)} | ${esc(be)}${gstLine}</div></div>
+<div class="ir"><div class="itl">INVOICE</div><div class="ino">No: <strong>${esc(d.no)}</strong></div><div class="idt">Date: ${esc(d.dateStr)}</div></div></div>
+<div class="ib">
+<div class="ibl"><h4>Bill To</h4><p><strong>${esc(d.name)}</strong><br>${esc(d.addr)}${d.pin?', '+esc(d.pin):''}<br>Phone: ${esc(d.phone)}</p></div>
+<div class="ibl"><h4>Service Details</h4><p>Speed: <strong>${esc(d.spd)}</strong><br>Billing: ${esc(d.cycLbl)} (${d.months} month${d.months>1?'s':''})<br>Activation: ${esc(d.actD)}<br>Next Due: ${esc(d.dueStr)}</p></div>
+</div>
+<table class="it"><thead><tr><th>Description</th><th>Speed</th><th>Months</th><th>Rate/mo</th><th>Amount</th></tr></thead>
+<tbody>
+<tr><td>Fiber Internet Subscription<br><small style="color:#888">${esc(d.cycLbl)} Plan – Unlimited Data</small></td><td>${esc(d.spd)}</td><td>${d.months}</td><td>₹${fmt(d.price)}</td><td>₹${fmt(d.sub)}</td></tr>
+<tr class="sr"><td colspan="4" style="text-align:right">Subtotal</td><td>₹${fmt(d.sub)}</td></tr>
+${gstRow}
+<tr class="tr"><td colspan="4" style="text-align:right">TOTAL AMOUNT</td><td>₹${fmt(d.total)} only</td></tr>
+</tbody></table>
+<div class="ip"><div><div class="ipl">Payment Status</div><div class="ipd">${payDet}</div></div><div>${payBadge}</div></div>
+<div class="ifr">
+<div class="ifl"><strong>Thank you for choosing ${esc(bn)}.</strong><br>This is a computer-generated invoice and does not require a signature.</div>
+<div class="isb"><div class="isl"></div><div class="isn">${esc(bn)}</div><div class="iss">Authorized Signatory</div></div>
+</div>
+<div class="iwn">This is a computer-generated invoice. Queries: ${esc(be)} | ${esc(bp)}</div>
+</div>`;
+}
+
+function getInvCSS(){return`.is{background:#fff;color:#1a1a2e;padding:2.4rem;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.5}.ih{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:1.2rem;border-bottom:3px solid #7c3aed;margin-bottom:1.4rem}.ilt{font-size:1.7rem;font-weight:900;color:#7c3aed;font-family:monospace;letter-spacing:-1px}.ilsub{font-size:.72rem;color:#999;text-transform:uppercase;letter-spacing:1px;margin-top:.1rem}.ico{font-size:11px;color:#666;line-height:1.65;margin-top:.38rem}.ir{text-align:right}.itl{font-size:1.9rem;font-weight:900;color:#4f46e5;letter-spacing:3px}.ino,.idt{font-size:.8rem;color:#666}.ib{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:1.4rem}.ibl h4{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#7c3aed;margin-bottom:.38rem}.ibl p{font-size:.86rem;color:#333}.it{width:100%;border-collapse:collapse;margin-bottom:1.4rem}.it th{background:#7c3aed;color:#fff;padding:.62rem .88rem;text-align:left;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.it td{padding:.62rem .88rem;border-bottom:1px solid #e5e7eb;font-size:.86rem;color:#333}.sr td,.gr td{background:#f9f5ff;font-weight:600}.tr td{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:800;font-size:.98rem}.ip{background:#f9f5ff;border:1px solid #ddd6fe;border-radius:8px;padding:.85rem 1rem;margin-bottom:1.4rem;display:flex;align-items:center;justify-content:space-between}.ipl{font-size:.76rem;color:#666;font-weight:600;text-transform:uppercase;letter-spacing:.5px}.ipd{font-size:.8rem;color:#555;margin-top:.18rem}.ipaid{background:#10b981;color:#fff;padding:.28rem .85rem;border-radius:50px;font-weight:700;font-size:.78rem}.iunpd{background:#ef4444;color:#fff;padding:.28rem .85rem;border-radius:50px;font-weight:700;font-size:.78rem}.ifr{border-top:2px solid #e5e7eb;padding-top:1.2rem;display:flex;justify-content:space-between;align-items:flex-end}.ifl{font-size:11px;color:#888;max-width:280px;line-height:1.65}.isb{text-align:right}.isl{border-top:1px solid #333;width:130px;margin:0 0 .22rem auto}.isn{font-size:.76rem;font-weight:700;color:#333}.iss{font-size:9.5px;color:#888}.iwn{text-align:center;font-size:10px;color:#aaa;margin-top:.9rem;font-style:italic}`;}
+
+function dlCurrInv(){
+  const el=document.getElementById('ivSheet');if(!el)return;
+  html2pdf().set({margin:.35,filename:(_currInv?.no||'GIC-Invoice')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'in',format:'a4',orientation:'portrait'}}).from(el).save();
+}
+
+function printCurrInv(){
+  const el=document.getElementById('ivSheet');if(!el)return;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Invoice</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet"><style>body{margin:0;font-family:'Outfit',sans-serif}${getInvCSS()}</style></head><body>${el.outerHTML}<script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script></body></html>`);
+  w.document.close();
+}
+
+function clearInvForm(){
+  ['in_name','in_phone','in_addr','in_pin','in_txn'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('in_plan').value='';document.getElementById('in_cycle').value='1';
+  document.getElementById('in_pstatus').value='Unpaid';document.getElementById('in_pmethod').value='Pending';
+  document.getElementById('in_date').value=tod();
+  document.getElementById('invPrevWrap').style.display='none';_currInv=null;
+}
+
+// ── INVOICE HISTORY ──
+function filterInvs(f){invFilter=f;renderInvHist();}
+
+function renderInvHist(){
+  let l=DB.get('gic_invoices');
+  if(invFilter!=='all')l=l.filter(i=>i.ps===invFilter);
+  const b=document.getElementById('invHistTb');
+  if(!l.length){b.innerHTML='<tr><td colspan="9"><div class="empty"><i class="fas fa-file-invoice"></i><p>No invoices yet</p></div></td></tr>';return;}
+  b.innerHTML=[...l].reverse().map((inv,i)=>`<tr>
+    <td><strong style="color:var(--acc);font-family:'Space Mono',monospace;font-size:.78rem">${esc(inv.no)}</strong></td>
+    <td>${esc(inv.name)}</td><td style="font-size:.76rem;color:var(--text2)">${esc(inv.dateStr)}</td>
+    <td style="font-size:.8rem">${esc(inv.spd)}</td>
+    <td><span class="badge bdone">${esc(inv.cycLbl)}</span></td>
+    <td><strong>₹${fmt(inv.total)}</strong></td>
+    <td><span class="badge ${inv.ps==='Paid'?'bpaid':'bunpd'}">${inv.ps==='Paid'?'✓ PAID':'✗ UNPAID'}</span></td>
+    <td style="font-size:.8rem;color:var(--text2)">${esc(inv.pm||'—')}</td>
+    <td><div class="acts">
+      <button class="btn bo bs" onclick="viewInv(${l.length-1-i})"><i class="fas fa-eye"></i></button>
+      <button class="btn bp bs" onclick="dlInv(${l.length-1-i})"><i class="fas fa-download"></i></button>
+      ${inv.ps==='Unpaid'?`<button class="btn bg bs" onclick="markPaid(${l.length-1-i})"><i class="fas fa-check"></i></button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+function viewInv(idx){
+  const l=DB.get('gic_invoices');const inv=l[idx];if(!inv)return;
+  document.getElementById('viewInvContent').innerHTML=buildInvHTML(inv,'vi');
+  document.getElementById('viewDlBtn').onclick=()=>dlInvData(inv);
+  const mb=document.getElementById('markPaidBtn');
+  mb.style.display=inv.ps==='Unpaid'?'':'none';
+  mb.onclick=()=>{markPaid(idx);closeModal('viewInvModal');};
+  openModal('viewInvModal');
+}
+
+function dlInv(idx){const l=DB.get('gic_invoices');dlInvData(l[idx]);}
+
+function dlInvData(inv){
+  const tmp=document.createElement('div');tmp.innerHTML=buildInvHTML(inv,'tmp');
+  tmp.style.cssText='position:fixed;left:-9999px;top:0;background:#fff;width:800px';
+  document.body.appendChild(tmp);
+  html2pdf().set({margin:.35,filename:(inv.no||'Invoice')+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'in',format:'a4',orientation:'portrait'}})
+    .from(tmp.querySelector('.is')).save().then(()=>document.body.removeChild(tmp));
+}
+
+function markPaid(idx){
+  const l=DB.get('gic_invoices');
+  if(l[idx]){l[idx].ps='Paid';if(!l[idx].pm||l[idx].pm==='Pending')l[idx].pm='Cash';}
+  DB.set('gic_invoices',l);renderInvHist();toast('Marked as Paid!');
+}
+
+// ── OFFERS ──
+function renderOffers(){
+  const l=DB.get('gic_offers');
+  const wrap=document.getElementById('offersList');
+  if(!l.length){wrap.innerHTML='<div class="empty"><i class="fas fa-tags"></i><p>No offers yet.</p></div>';return;}
+  wrap.innerHTML=l.map((o,i)=>`
+    <div class="ofc" style="${!o.active?'opacity:.5':''}">
+      <div class="ofi"><div class="oft">${esc(o.title)}</div>
+        ${o.desc?`<div class="ofd">${esc(o.desc)}</div>`:''}
+        <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.25rem">
+          ${o.badge?`<span class="ofb">${esc(o.badge)}</span>`:''}
+          ${o.disc?`<span class="ofb" style="color:var(--ok);border-color:rgba(16,185,129,.3)">${esc(o.disc)}</span>`:''}
+          <span class="badge ${o.active?'bact':'bpend'}">${o.active?'Active':'Off'}</span>
+        </div>
+      </div>
+      <div class="ofa">
+        <button class="btn bo bs" onclick="toggleOffer(${i})">${o.active?'Off':'On'}</button>
+        <button class="btn bo bs" onclick="editOffer(${i})"><i class="fas fa-pen"></i></button>
+        <button class="btn bd bs" onclick="delOffer(${i})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function openAddOffer(){
+  document.getElementById('offerModalTitle').textContent='Add Offer';
+  document.getElementById('of_id').value='';
+  ['of_title','of_desc','of_badge','of_disc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('of_active').checked=true;openModal('offerModal');
+}
+
+function editOffer(i){
+  const o=DB.get('gic_offers')[i];if(!o)return;
+  document.getElementById('offerModalTitle').textContent='Edit Offer';
+  document.getElementById('of_id').value=i;
+  document.getElementById('of_title').value=o.title||'';document.getElementById('of_desc').value=o.desc||'';
+  document.getElementById('of_badge').value=o.badge||'';document.getElementById('of_disc').value=o.disc||'';
+  document.getElementById('of_active').checked=!!o.active;openModal('offerModal');
+}
+
+function saveOffer(){
+  const title=document.getElementById('of_title').value.trim();if(!title){toast('Enter offer title','error');return;}
+  const l=DB.get('gic_offers');
+  const rec={title,desc:document.getElementById('of_desc').value.trim(),badge:document.getElementById('of_badge').value.trim(),disc:document.getElementById('of_disc').value.trim(),active:document.getElementById('of_active').checked};
+  const eid=document.getElementById('of_id').value;
+  if(eid!==''){l[parseInt(eid)]=rec;}else l.push(rec);
+  DB.set('gic_offers',l);closeModal('offerModal');renderOffers();toast('Offer saved!');
+}
+
+function toggleOffer(i){
+  const l=DB.get('gic_offers');if(l[i]){l[i].active=!l[i].active;DB.set('gic_offers',l);renderOffers();}
+}
+
+function delOffer(i){
+  if(!confirm('Delete offer?'))return;
+  const l=DB.get('gic_offers');l.splice(i,1);DB.set('gic_offers',l);renderOffers();toast('Deleted','error');
+}
+
+// ── SETTINGS ──
+function loadSettings(){
+  document.getElementById('s_bn').value=DB.gv('gic_biz_name','GetInCity Broadband');
+  document.getElementById('s_ba').value=DB.gv('gic_biz_addr','Arif Colony, Aurangabad, Maharashtra');
+  document.getElementById('s_bp').value=DB.gv('gic_biz_phone','+91 70280 99480');
+  document.getElementById('s_be').value=DB.gv('gic_biz_email','support@getincity.com');
+  document.getElementById('s_bw').value=DB.gv('gic_biz_web','');
+  document.getElementById('s_gn').value=DB.gv('gic_gst_no','');
+  document.getElementById('s_gl').value=DB.gv('gic_gst_name','');
+  document.getElementById('s_gt').checked=DB.gv('gic_gst_on')==='true';
+  const logo=localStorage.getItem('gic_logo');
+  const prev=document.getElementById('logoPrev');
+  if(logo)prev.innerHTML=`<img src="${logo}" style="height:55px;object-fit:contain">`;
+  else prev.innerHTML=`<div style="font-size:1.35rem;font-weight:900;color:var(--acc);font-family:'Space Mono',monospace">${DB.gv('gic_biz_name','GetInCity Broadband')}</div>`;
+}
+
+function saveBiz(){
+  DB.sv('gic_biz_name',document.getElementById('s_bn').value.trim()||'GetInCity Broadband');
+  DB.sv('gic_biz_addr',document.getElementById('s_ba').value.trim());
+  DB.sv('gic_biz_phone',document.getElementById('s_bp').value.trim());
+  DB.sv('gic_biz_email',document.getElementById('s_be').value.trim());
+  DB.sv('gic_biz_web',document.getElementById('s_bw').value.trim());
+  toast('Business details saved!');
+}
+
+function saveGST(){
+  DB.sv('gic_gst_no',document.getElementById('s_gn').value.trim());
+  DB.sv('gic_gst_name',document.getElementById('s_gl').value.trim());
+  DB.sv('gic_gst_on',document.getElementById('s_gt').checked?'true':'false');
+  toast('GST settings saved!');
+}
+
+function prevLogo(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();r.onload=e=>{document.getElementById('logoPrev').innerHTML=`<img src="${e.target.result}" style="height:55px;object-fit:contain">`;};r.readAsDataURL(file);
+}
+
+function saveLogo(){
+  const file=document.getElementById('logoFile').files[0];if(!file){toast('Select an image','error');return;}
+  const r=new FileReader();r.onload=e=>{localStorage.setItem('gic_logo',e.target.result);toast('Logo saved!');};r.readAsDataURL(file);
+}
+
+function delLogo(){
+  localStorage.removeItem('gic_logo');
+  document.getElementById('logoPrev').innerHTML=`<div style="font-size:1.35rem;font-weight:900;color:var(--acc);font-family:'Space Mono',monospace">${DB.gv('gic_biz_name','GetInCity Broadband')}</div>`;
+  document.getElementById('logoFile').value='';toast('Logo removed','error');
+}
+
+function chgPass(){
+  const np=document.getElementById('s_np').value,cp=document.getElementById('s_cp').value;
+  if(!np||!cp){toast('Fill both fields','error');return;}
+  if(np!==cp){toast('Passwords do not match','error');return;}
+  if(np.length<4){toast('Too short','error');return;}
+  localStorage.setItem('gic_admin_pass',np);toast('Password updated!');
+  document.getElementById('s_np').value='';document.getElementById('s_cp').value='';
+}
+
+function clearAll(){
+  if(!confirm('Delete ALL data? This cannot be undone.'))return;
+  ['gic_customers','gic_installations','gic_invoices','gic_offers'].forEach(k=>localStorage.removeItem(k));
+  refreshDash();toast('All data cleared','error');
+}
+
+// ── WIRE UP ──
+document.getElementById('addCustBtn').addEventListener('click',openAddCust);
+document.getElementById('addOfferBtn').addEventListener('click',openAddOffer);
+
+(function init(){
+  document.getElementById('td').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('in_date').value=tod();
+  document.getElementById('cm_date').value=tod();
+  refreshDash();
+})();
+</script>
+</body>
+</html>
